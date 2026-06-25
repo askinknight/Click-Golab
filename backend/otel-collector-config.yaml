@@ -1,0 +1,43 @@
+receivers:
+  prometheus:
+    config:
+      scrape_configs:
+        - job_name: postgres-exporter
+          scrape_interval: 15s
+          static_configs:
+            - targets:
+                - postgres-exporter:9187
+
+processors:
+  batch:
+  resource:
+    attributes:
+      - key: service.name
+        value: postgres-exporter
+        action: upsert
+      - key: service.version
+        value: docker-compose
+        action: upsert
+      - key: deployment.environment
+        value: development
+        action: upsert
+      - key: db.system
+        value: postgresql
+        action: upsert
+      - key: monitored.resource
+        value: postgres
+        action: upsert
+
+exporters:
+  otlphttp:
+    # Send metrics to the collector/endpoint's OTLP HTTP metrics path
+    endpoint: ${env:HYPERDX_OTLP_ENDPOINT}
+    headers:
+      Authorization: ${env:HYPERDX_OTLP_AUTHORIZATION}
+
+service:
+  pipelines:
+    metrics:
+      receivers: [prometheus]
+      processors: [resource, batch]
+      exporters: [otlphttp]

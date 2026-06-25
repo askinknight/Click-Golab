@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ลองระบบ API - ทดสอบ</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- ClickStack / HyperDX Browser SDK - Keep for session replay -->
+  <script src="//www.unpkg.com/@hyperdx/browser@0.21.0/build/index.js"></script>
+  <script>
+    window.HyperDX?.init({
+      url: 'http://192.168.101.3:4318',
+      apiKey: '9dc19e36-8926-4c35-822d-2f253d10acf5',
+      service: 'my-frontend-app',
+      tracePropagationTargets: [],
+      consoleCapture: true,
+      advancedNetworkCapture: true,
+      maskAllInputs: false,
+      maskAllText: false,
+      disableIntercom: false,
+      disableReplay: false
+    });
+    HyperDX?.addAction('Page-Loaded', { page: 'API Test App' });
+  </script>
+
+  <style>
+    /* Custom Tailwind config for dark mode */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+  </style>
+</head>
+
+<body
+  class="bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 min-h-screen flex items-center justify-center p-4 text-white">
+  <!-- Login Screen -->
+  <div id="loginScreen"
+    class="w-full max-w-md bg-white/20 backdrop-blur-xl rounded-3xl p-8 shadow-2xl border border-white/30">
+    <h1
+      class="text-4xl font-bold text-center mb-8 bg-gradient-to-r from-white to-gray-200 bg-clip-text text-transparent">
+      ยินดีต้อนรับ</h1>
+    <p class="text-center mb-6 text-gray-200">กรอกชื่อผู้ใช้เพื่อเข้าใช้งาน</p>
+    <form id="loginForm" class="space-y-4">
+      <input type="text" id="usernameInput" placeholder="ชื่อผู้ใช้ของคุณ..."
+        class="w-full px-6 py-4 bg-white/30 backdrop-blur-lg rounded-2xl border border-white/40 focus:border-white/60 focus:outline-none text-lg text-white placeholder-gray-300 transition-all duration-300"
+        required>
+      <button type="submit"
+        class="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 px-6 py-4 rounded-2xl font-semibold text-lg shadow-xl hover:shadow-2xl transform hover:-translate-y-1 transition-all duration-300">
+        เข้าใช้งาน
+      </button>
+    </form>
+  </div>
+
+  <!-- Main App Screen -->
+  <div id="mainApp" class="hidden w-full max-w-6xl mx-auto">
+    <!-- Header -->
+    <header class="bg-white/20 backdrop-blur-xl rounded-3xl p-6 mb-8 shadow-2xl border border-white/30">
+      <div class="flex justify-between items-center">
+        <div>
+          <h1 class="text-3xl font-bold bg-gradient-to-r from-white to-gray-200 bg-clip-text text-transparent">
+            ยินดีต้อนรับ <span id="welcomeUser" class="text-yellow-300"></span></h1>
+          <p class="text-gray-200 mt-1">ลองระบบ API ต่างๆ ได้เลย!</p>
+        </div>
+        <button id="logoutBtn"
+          class="bg-red-500 hover:bg-red-600 px-6 py-3 rounded-2xl font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-300">
+          ออกจากระบบ
+        </button>
+      </div>
+    </header>
+
+    <!-- API Demo Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Random Image -->
+      <div
+        class="group bg-white/20 backdrop-blur-xl rounded-3xl p-8 shadow-2xl border border-white/30 hover:bg-white/30 transition-all duration-500 hover:scale-105 hover:shadow-3xl">
+        <div class="text-center mb-6">
+          <div
+            class="w-20 h-20 bg-gradient-to-r from-orange-400 to-yellow-500 rounded-3xl mx-auto flex items-center justify-center text-2xl font-bold mb-4 shadow-xl">
+            🦊
+          </div>
+          <h2 class="text-2xl font-bold mb-2">สุ่มรูปภาพจิ้งจอก</h2>
+          <p class="text-gray-200">กดเพื่อสุ่มรูปจิ้งจอกน่ารักจาก API</p>
+        </div>
+        <button id="randomImageBtn"
+          class="w-full bg-gradient-to-r from-orange-500 to-yellow-500 hover:from-orange-600 hover:to-yellow-600 px-6 py-4 rounded-2xl font-semibold text-lg shadow-xl hover:shadow-2xl transform hover:-translate-y-1 transition-all duration-300">
+          สุ่มรูปภาพ
+        </button>
+        <div id="imageResult" class="mt-6 hidden">
+          <img id="randomImage" class="w-full h-64 object-cover rounded-2xl shadow-2xl" alt="สุ่มรูปจิ้งจอก">
+        </div>
+      </div>
+
+      <!-- Random Joke -->
+      <div
+        class="group bg-white/20 backdrop-blur-xl rounded-3xl p-8 shadow-2xl border border-white/30 hover:bg-white/30 transition-all duration-500 hover:scale-105 hover:shadow-3xl">
+        <div class="text-center mb-6">
+          <div
+            class="w-20 h-20 bg-gradient-to-r from-green-400 to-blue-500 rounded-3xl mx-auto flex items-center justify-center text-2xl font-bold mb-4 shadow-xl">
+            😂
+          </div>
+          <h2 class="text-2xl font-bold mb-2">สุ่มมุกตลก</h2>
+          <p class="text-gray-200">กดเพื่อรับมุกตลกใหม่จาก API</p>
+        </div>
+        <button id="randomJokeBtn"
+          class="w-full bg-gradient-to-r from-green-500 to-blue-600 hover:from-green-600 hover:to-blue-700 px-6 py-4 rounded-2xl font-semibold text-lg shadow-xl hover:shadow-2xl transform hover:-translate-y-1 transition-all duration-300">
+          สุ่มมุก
+        </button>
+        <div id="jokeResult" class="mt-6 hidden">
+          <div class="bg-white/50 p-6 rounded-2xl">
+            <p id="jokeSetup" class="font-semibold mb-2 text-lg"></p>
+            <p id="jokeDelivery" class="text-gray-800 italic text-lg"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Random Quote -->
+      <div
+        class="group bg-white/20 backdrop-blur-xl rounded-3xl p-8 shadow-2xl border border-white/30 hover:bg-white/30 transition-all duration-500 hover:scale-105 hover:shadow-3xl">
+        <div class="text-center mb-6">
+          <div
+            class="w-20 h-20 bg-gradient-to-r from-purple-400 to-pink-500 rounded-3xl mx-auto flex items-center justify-center text-2xl font-bold mb-4 shadow-xl">
+            💭
+          </div>
+          <h2 class="text-2xl font-bold mb-2">สุ่มคำคม</h2>
+          <p class="text-gray-200">กดเพื่อรับคำคมสร้างแรงบันดาลใจ</p>
+        </div>
+        <button id="randomQuoteBtn"
+          class="w-full bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 px-6 py-4 rounded-2xl font-semibold text-lg shadow-xl hover:shadow-2xl transform hover:-translate-y-1 transition-all duration-300">
+          สุ่มคำคม
+        </button>
+        <div id="quoteResult" class="mt-6 hidden">
+          <div class="bg-white/50 p-6 rounded-2xl text-center">
+            <p id="quoteText" class="font-semibold text-xl mb-2 italic"></p>
+            <p id="quoteAuthor" class="text-gray-800 font-medium text-lg">— <span></span></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Logs & Errors -->
+      <div
+        class="group bg-white/20 backdrop-blur-xl rounded-3xl p-8 shadow-2xl border border-white/30 hover:bg-white/30 transition-all duration-500 hover:scale-105 hover:shadow-3xl">
+        <div class="text-center mb-6">
+          <div
+            class="w-20 h-20 bg-gradient-to-r from-yellow-400 to-red-500 rounded-3xl mx-auto flex items-center justify-center text-2xl font-bold mb-4 shadow-xl">
+            ⚠️
+          </div>
+          <h2 class="text-2xl font-bold mb-2">Logs & Errors</h2>
+          <p class="text-gray-200">ทดสอบการเก็บ log / สร้างข้อผิดพลาด</p>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <button id="btnLog"
+            class="px-4 py-3 bg-white/30 text-black rounded-2xl font-medium hover:bg-white/40">Console.log</button>
+          <button id="btnWarn"
+            class="px-4 py-3 bg-white/30 text-black rounded-2xl font-medium hover:bg-white/40">Console.warn</button>
+          <button id="btnError"
+            class="px-4 py-3 bg-white/30 text-black rounded-2xl font-medium hover:bg-white/40">Console.error</button>
+          <button id="btnThrow"
+            class="px-4 py-3 bg-red-600 hover:bg-red-700 text-white rounded-2xl font-medium">Throw Error</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Error Modal -->
+    <div id="errorModal"
+      class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden flex items-center justify-center z-50">
+      <div class="bg-red-500 text-white p-8 rounded-3xl shadow-2xl max-w-md w-full mx-4 text-center">
+        <div class="text-4xl mb-4">❌</div>
+        <h3 class="text-2xl font-bold mb-2">เกิดข้อผิดพลาด</h3>
+        <p id="errorMessage" class="mb-6"></p>
+        <button id="closeError"
+          class="bg-white text-red-500 px-8 py-3 rounded-2xl font-semibold hover:bg-gray-100 transition-colors">ปิด</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // DOM Elements
+    const loginScreen = document.getElementById('loginScreen');
+    const mainApp = document.getElementById('mainApp');
+    const loginForm = document.getElementById('loginForm');
+    const usernameInput = document.getElementById('usernameInput');
+    const welcomeUser = document.getElementById('welcomeUser');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const randomImageBtn = document.getElementById('randomImageBtn');
+    const randomJokeBtn = document.getElementById('randomJokeBtn');
+    const randomQuoteBtn = document.getElementById('randomQuoteBtn');
+    const imageResult = document.getElementById('imageResult');
+    const randomImage = document.getElementById('randomImage');
+    const jokeResult = document.getElementById('jokeResult');
+    const jokeSetup = document.getElementById('jokeSetup');
+    const jokeDelivery = document.getElementById('jokeDelivery');
+    const quoteResult = document.getElementById('quoteResult');
+    const quoteText = document.getElementById('quoteText');
+    const quoteAuthor = document.getElementById('quoteAuthor');
+    const errorModal = document.getElementById('errorModal');
+    const errorMessage = document.getElementById('errorMessage');
+    const closeError = document.getElementById('closeError');
+    const btnLog = document.getElementById('btnLog');
+    const btnWarn = document.getElementById('btnWarn');
+    const btnError = document.getElementById('btnError');
+    const btnThrow = document.getElementById('btnThrow');
+
+    // Check if already logged in
+    const savedUser = localStorage.getItem('username');
+    if (savedUser) {
+      loginScreen.classList.add('hidden');
+      mainApp.classList.remove('hidden');
+      welcomeUser.textContent = savedUser;
+      HyperDX?.setGlobalAttributes({
+        userId: savedUser,
+        userEmail: savedUser + '@example.com',
+        userName: savedUser,
+      });
+      HyperDX?.addAction('User-Logged-In', { username: savedUser });
+    }
+
+    // Login handler
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const username = usernameInput.value.trim();
+      if (username) {
+        localStorage.setItem('username', username);
+        welcomeUser.textContent = username;
+        loginScreen.classList.add('hidden');
+        mainApp.classList.remove('hidden');
+        usernameInput.value = '';
+        HyperDX?.setGlobalAttributes({
+          userId: username,
+          userEmail: username,
+          userName: username,
+        });
+        HyperDX?.addAction('User-Logged-In', { username });
+      }
+    });
+
+    // Logout
+    logoutBtn.addEventListener('click', () => {
+      localStorage.removeItem('username');
+      mainApp.classList.add('hidden');
+      loginScreen.classList.remove('hidden');
+      // Reset results
+      imageResult.classList.add('hidden');
+      jokeResult.classList.add('hidden');
+      quoteResult.classList.add('hidden');
+      HyperDX?.addAction('User-Logged-Out');
+    });
+
+    // Show error modal
+    function showError(msg) {
+      errorMessage.textContent = msg;
+      errorModal.classList.remove('hidden');
+    }
+    closeError.addEventListener('click', () => errorModal.classList.add('hidden'));
+
+    // Global error handlers to surface uncaught errors/rejections in the UI
+    window.addEventListener('error', (ev) => {
+      try { showError('Uncaught error: ' + (ev.message || ev.error?.message || ev.filename || ev)); } catch (e) { /* noop */ }
+    });
+    window.addEventListener('unhandledrejection', (ev) => {
+      try { showError('Unhandled Promise Rejection: ' + (ev.reason?.message || ev.reason)); } catch (e) { /* noop */ }
+    });
+
+    // API: Random Fox Image
+    async function fetchRandomImage() {
+      try {
+        randomImageBtn.disabled = true;
+        randomImageBtn.textContent = 'กำลังโหลด...';
+        const response = await fetch('https://randomfox.ca/floof/');
+        if (!response.ok) throw new Error('API ไม่ตอบสนอง');
+        const data = await response.json();
+        randomImage.src = data.image;
+        imageResult.classList.remove('hidden');
+      } catch (error) {
+        showError('ไม่สามารถโหลดรูปภาพได้: ' + error.message);
+      } finally {
+        randomImageBtn.disabled = false;
+        randomImageBtn.textContent = 'สุ่มรูปภาพ';
+      }
+    }
+    randomImageBtn.addEventListener('click', fetchRandomImage);
+
+    // Log / Error buttons
+    btnLog?.addEventListener('click', () => {
+      console.log('Test console.log from UI');
+      HyperDX?.addAction('Console-Log', { message: 'Test console.log from UI' });
+    });
+    btnWarn?.addEventListener('click', () => {
+      console.warn('Test console.warn from UI');
+      HyperDX?.addAction('Console-Warn', { message: 'Test console.warn from UI' });
+    });
+    btnError?.addEventListener('click', () => {
+      console.error('Test console.error from UI');
+      HyperDX?.addAction('Console-Error', { message: 'Test console.error from UI' });
+    });
+    btnThrow?.addEventListener('click', () => {
+      // throw asynchronously so it becomes an uncaught error captured by global handlers
+      setTimeout(() => { throw new Error('User-triggered test error'); }, 0);
+    });
+
+    // API: Random Joke
+    async function fetchRandomJoke() {
+      try {
+        randomJokeBtn.disabled = true;
+        randomJokeBtn.textContent = 'กำลังโหลด...';
+        const response = await fetch('https://official-joke-api.appspot.com/random_joke');
+        if (!response.ok) throw new Error('API ไม่ตอบสนอง');
+        const data = await response.json();
+        jokeSetup.textContent = data.setup;
+        jokeDelivery.textContent = data.punchline;
+        jokeResult.classList.remove('hidden');
+      } catch (error) {
+        showError('ไม่สามารถโหลดมุกได้: ' + error.message);
+      } finally {
+        randomJokeBtn.disabled = false;
+        randomJokeBtn.textContent = 'สุ่มมุก';
+      }
+    }
+    randomJokeBtn.addEventListener('click', fetchRandomJoke);
+
+    // API: Random Quote
+    async function fetchRandomQuote() {
+      try {
+        randomQuoteBtn.disabled = true;
+        randomQuoteBtn.textContent = 'กำลังโหลด...';
+        const response = await fetch('https://api.quotable.io/random');
+        if (!response.ok) throw new Error('API ไม่ตอบสนอง');
+        const data = await response.json();
+        quoteText.textContent = `"${data.content}"`;
+        quoteAuthor.textContent = data.author;
+        quoteResult.classList.remove('hidden');
+      } catch (error) {
+        showError('ไม่สามารถโหลดคำคมได้: ' + error.message);
+      } finally {
+        randomQuoteBtn.disabled = false;
+        randomQuoteBtn.textContent = 'สุ่มคำคม';
+      }
+    }
+    randomQuoteBtn.addEventListener('click', fetchRandomQuote);
+
+    // HyperDX events for API calls
+    [randomImageBtn, randomJokeBtn, randomQuoteBtn].forEach((btn, index) => {
+      btn.addEventListener('click', () => {
+        const apis = ['RandomFoxImage', 'RandomJoke', 'RandomQuote'];
+        HyperDX?.addAction('API-Call-Started', { api: apis[index] });
+      });
+    });
+  </script>
+</body>
+
+</html>
